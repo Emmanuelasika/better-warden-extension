@@ -76,14 +76,13 @@ background = once(background,'g.forEach(e=>{f&&!k(e)||(o=e,n.push(o)', 'g.forEac
 const passkeys = require('./passkey-patch.cjs')(pin,once);
 delete manifest.key;
 delete manifest.update_url;
-manifest.name = manifest.short_name = manifest.action.default_title = 'Rowmark';
-manifest.author='Rowmark contributors';
-manifest.homepage_url='https://github.com/Emmanuelasika/rowmark';
+manifest.short_name = 'Better Warden';
+manifest.name = manifest.action.default_title = 'Better Warden Extension';
+manifest.author='Better Warden Extension contributors';
+manifest.homepage_url='https://github.com/Emmanuelasika/better-warden-extension';
 manifest.description='Independent browser client with searchable autofill, recent logins and saved-method labels.';
-manifest.icons = manifest.action.default_icon = {128:'rowmark.png'};
 fs.cpSync(source, output, { recursive:true, filter: file => path.basename(file) !== '_metadata' && !file.endsWith('.map') });
 const write = (file, content) => fs.writeFileSync(path.join(output, file), content);
-fs.copyFileSync(path.join(__dirname,'../docs/rowmark.png'),path.join(output,'rowmark.png'));
 write('assets/popup/app.js', popup);
 write('popup/main.css', popupCss + '\n' + tool('methods.css'));
 write('background.js', background);

@@ -1,12 +1,12 @@
-# Build Rowmark
+# Build Better Warden Extension
 
 Use a fresh directory, Node.js 24, Git, curl and a ZIP-capable tar (Windows tar or bsdtar). Run the following in a terminal. On Windows, enable long paths if your checkout needs them. A sparse checkout avoids downloading the full app workspace.
 
 ~~~sh
-git clone --filter=blob:none --sparse --single-branch --branch rowmark https://github.com/Emmanuelasika/rowmark.git
-cd rowmark
-git sparse-checkout set rowmark
-cd rowmark
+git clone --filter=blob:none --sparse --single-branch --branch better-warden-extension https://github.com/Emmanuelasika/better-warden-extension.git
+cd better-warden-extension
+git sparse-checkout set patches
+cd patches
 node tools/release.cjs
 ~~~
 
@@ -29,7 +29,7 @@ The setup command creates a new test project once. On a subsequent run, just run
 
 1. Create a separate test profile without real passwords or signed-in accounts.
 2. Open **Extensions → Manage extensions**, turn on **Developer mode**, choose **Load unpacked** and select the generated **staged** directory.
-3. Enable inline autofill suggestions in Rowmark. Use only a disposable test vault. Keep one password manager active in that profile.
+3. Enable inline autofill suggestions in Better Warden Extension. Use only a disposable test vault. Keep one password manager active in that profile.
 4. To update, test the new build separately, keep a rollback copy, replace the contents at the same path, then reload the extension and refresh open test pages. To remove it, use **Remove** on its extension card.
 
 ## Limits worth checking
