@@ -1,0 +1,40 @@
+/* Local extension: leave the field visible while the suggestions scroll. */
+.inline-menu-list-container:has(> .site-search) {
+    --search-fg: #152038; --search-muted: #526379; --search-line: #c8d3df;
+    --search-bg: #fff; --search-focus: #175ddc;
+}
+.inline-menu-list-container.theme_dark:has(> .site-search) {
+    --search-fg: #f3f6ff; --search-muted: #acbbd1; --search-line: #43516a;
+    --search-bg: #171f2d; --search-focus: #79b5ff;
+}
+.site-search, .site-search-empty {
+    box-sizing: border-box;
+    display: flex; align-items: center; gap: 8px; height: 40px;
+    padding: 0 12px; color: var(--search-muted); background: var(--search-bg);
+    font: 13px/18px system-ui, sans-serif; pointer-events: auto;
+}
+.site-search { border-bottom: 1px solid var(--search-line); position: relative; }
+.site-search:focus-within { box-shadow: inset 0 -2px var(--search-focus); }
+.site-search::before {
+    content: ""; box-sizing: border-box; width: 12px; height: 12px; border: 1.6px solid currentColor;
+    border-radius: 50%; margin: -2px 3px 0 1px;
+}
+.site-search::after {
+    content: ""; position: absolute; inset-inline-start: 22px; top: 24px;
+    height: 1.6px; width: 6px; transform: rotate(45deg); background: currentColor;
+}
+.site-search input[type=search] {
+    flex: 1; min-width: 0; height: 100%; font: inherit; color: var(--search-fg);
+    margin: 0; padding: 0; background: transparent; outline: 0; border: none; user-select: text;
+}
+.site-search input::-webkit-search-cancel-button { display: none; }
+.site-search input::placeholder { color: var(--search-muted); }
+.site-search span { font-size: 12px; font-variant-numeric: tabular-nums; }
+.site-search button { border: 0; color: inherit; font: 20px/24px system-ui; padding: 0; width: 26px;
+    height: 26px; border-radius: 5px; background: transparent; cursor: pointer; }
+.site-search button[hidden] { display: none; }
+.site-search button:hover, .site-search button:focus-visible { color: var(--search-focus); outline: 1px solid; }
+.site-search ~ .inline-menu-list-actions, .site-search ~ * [data-cipher-list-scroll] {
+    max-height: 136px !important; overflow-y: auto !important; position: relative;
+}
+.site-search-empty { justify-content: center; height: 58px; }

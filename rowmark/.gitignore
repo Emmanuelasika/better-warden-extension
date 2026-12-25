@@ -1,0 +1,6 @@
+/staged/
+/extension/
+/node_modules/
+/*.png
+/.cache/
+/*.zip

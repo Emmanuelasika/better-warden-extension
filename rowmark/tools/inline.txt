@@ -1,0 +1,107 @@
+        const items = this.getFilteredCiphersForTotpField(ciphers);
+        if (this.authStatus === AuthenticationStatus.Unlocked &&
+            this.inlineMenuFillType === CipherType.Login && !showInlineMenuAccountCreation &&
+            items.length && items.every(item => item.login && !item.login.totpField)) {
+            if (!this.siteSearchBar || !this.inlineMenuListContainer.contains(this.siteSearchBar)) {
+                this.resetInlineMenuContainer();
+                this.installSiteSearch();
+            }
+            this.siteSearchItems = items;
+            this.filterSiteItems();
+            return;
+        }
+        this.renderSiteRows(items, showInlineMenuAccountCreation, false);
+    }
+    installSiteSearch() {
+        const bar = document.createElement("div");
+        bar.className = "site-search";
+        bar.setAttribute("role", "search");
+        const field = document.createElement("input");
+        field.type = "search";
+        field.placeholder = "Search accounts";
+        field.setAttribute("aria-label", "Search accounts on this site");
+        field.autocomplete = "off";
+        field.spellcheck = false;
+        field.autocapitalize = "none";
+        field.setAttribute("autocorrect", "off");
+        const count = document.createElement("span");
+        count.setAttribute("role", "status");
+        const clear = document.createElement("button");
+        clear.type = "button";
+        clear.setAttribute("aria-label", "Clear search");
+        clear.title = "Clear search (Esc)";
+        clear.textContent = "×";
+        const first = () => this.inlineMenuListContainer.querySelector(".fill-cipher-button, [data-fill-cipher]");
+        const reset = () => {
+            field.value = "";
+            this.filterSiteItems();
+            field.focus();
+        };
+        clear.addEventListener("click", event => {
+            if (EventSecurity.isEventTrusted(event)) reset();
+        });
+        field.addEventListener("input", () => this.filterSiteItems());
+        field.addEventListener("keydown", event => {
+            if (event.isComposing || !EventSecurity.isEventTrusted(event)) return;
+            if (event.key === "Escape" && field.value) {
+                event.preventDefault();
+                event.stopPropagation();
+                reset();
+            } else if (["Enter","ArrowDown","ArrowUp"].includes(event.key)) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+        });
+        field.addEventListener("keyup", event => {
+            if (event.key === "ArrowDown" && !event.isComposing && EventSecurity.isEventTrusted(event)) {
+                event.stopPropagation();
+                first()?.focus();
+            }
+        });
+        const keys = new AbortController();
+        const container = this.inlineMenuListContainer;
+        container.addEventListener("keyup", event => {
+            if (event.key === "ArrowUp" && event.target === first() && EventSecurity.isEventTrusted(event)) {
+                event.stopPropagation();
+                field.focus();
+            }
+        }, {capture:true, signal:keys.signal});
+        container.addEventListener("keydown", event => {
+            if (event.key === "/" && event.target !== field && !event.altKey && !event.ctrlKey &&
+                !event.metaKey && EventSecurity.isEventTrusted(event)) {
+                event.preventDefault();
+                event.stopPropagation();
+                field.focus();
+            }
+        }, {signal:keys.signal});
+        bar.append(field, count, clear);
+        container.append(bar);
+        this.siteSearchBar = bar;
+        this.siteSearchControls = {field, count, clear, keys};
+    }
+    filterSiteItems() {
+        if (!this.siteSearchItems || this.isPasskeyAuthInProgress) return;
+        const {field, count, clear} = this.siteSearchControls;
+        const tokens = field.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+        const rows = tokens.length ? this.siteSearchItems.filter(item => {
+            const text = [item.name, item.login.username, item.login.passkey?.userName, item.login.passkey?.rpName].join(" ").toLowerCase();
+            return tokens.every(token => text.includes(token));
+        }) : this.siteSearchItems;
+        clear.hidden = !field.value;
+        count.textContent = String(rows.length);
+        count.setAttribute("aria-label", rows.length + " matching suggestions");
+        this.renderSiteRows(rows, false, true);
+    }
+    renderSiteRows(rows, showInlineMenuAccountCreation, keepSearch) {
+        var _a;
+        this.ciphers = rows;
+        this.currentCipherIndex = 0;
+        this.showInlineMenuAccountCreation = showInlineMenuAccountCreation;
+        this.resetInlineMenuContainer(keepSearch);
+        if (keepSearch && !rows.length) {
+            const empty = document.createElement("div");
+            empty.className = "site-search-empty";
+            empty.textContent = "No matching accounts";
+            this.inlineMenuListContainer.append(empty);
+            return;
+        }

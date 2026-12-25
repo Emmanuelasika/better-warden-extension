@@ -1,0 +1,24 @@
+/* A compact label on the existing trailing icon strip. Keep the username line intact. */
+[data-saved-methods]::before {
+  content: attr(data-saved-methods);
+  display: inline-flex;
+  align-items: center;
+  align-self: center;
+  flex: none;
+  white-space: nowrap;
+  font: 600 10px/14px system-ui, sans-serif;
+  color: inherit;
+  background: color-mix(in srgb, currentColor 10%, transparent);
+  padding: 1px 5px;
+  border-radius: 5px;
+  pointer-events: none;
+}
+[data-saved-methods^="Passkey"]::before {
+  background: color-mix(in srgb, #00b89c 22%, transparent);
+}
+@media (max-width: 380px) {
+  [data-saved-methods="Passkey + Password"]::before { content: "Both"; }
+}
+@media (forced-colors: active) {
+  [data-saved-methods]::before { outline: 1px solid CanvasText; }
+}

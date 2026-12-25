@@ -1,0 +1,36 @@
+    if (notificationType === NotificationTypes.Change && ciphers.length > 1) {
+        const query = signals_r("");
+        const matches = new signals_o(() => {
+            const words = query.get().trim().toLowerCase().split(/\s+/).filter(Boolean);
+            return words.length ? ciphers.filter(cipher => {
+                const label = [cipher.name, cipher.login?.username].join(" ").toLowerCase();
+                return words.every(word => label.includes(word));
+            }) : ciphers;
+        });
+        const rows = new signals_o(() => matches.get().length
+            ? matches.get().map(cipher => CipherItemRow({cipher,theme,i18n,notificationType,handleAction:handleEditOrUpdateAction}))
+            : lit_html_b`<div style="text-align:center;padding:15px 0">No matching accounts</div>`);
+        const count = new signals_o(() => String(matches.get().length));
+        const colors = themes[theme];
+        return html_tag_l`
+          <div style="display:flex;align-items:center;gap:8px;margin:12px 12px 0;font:13px system-ui;color:${colors.text.muted}">
+            <input type="search" aria-label="Search accounts to update" placeholder="Search accounts"
+              autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"
+              style="color-scheme:${theme === ThemeTypes.Dark ? 'dark' : 'light'};min-width:0;flex:1;padding:7px 10px;border:1px solid ${colors.secondary["300"]};border-radius:8px;background:${colors.background.DEFAULT};color:${colors.text.main};font:inherit"
+              @input=${event => {
+                  query.set(event.target.value);
+                  event.target.parentElement.nextElementSibling.scrollTop = 0;
+              }}
+              @keydown=${event => {
+                  if(event.key === "Escape" && event.target.value) {
+                      event.stopPropagation();
+                      event.preventDefault();
+                      event.target.value = "";
+                      query.set("");
+                  } else if(event.key === "Enter") event.preventDefault();
+              }}>
+            <span>Recent first</span><span role="status" style="border-radius:8px;padding:1px 5px;background:${colors.background.DEFAULT}">${count}</span>
+          </div>
+          <div class=${notificationBodyStyles({isSafari,theme})}>${rows}</div>
+        `;
+    }
